@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shield AI | Master Database</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #3b82f6;
+            --cyber-cyan: #22d3ee;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --aadhar-gold: #facc15;
+        }
+
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            font-family: 'Segoe UI', sans-serif; 
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .table-container { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 20px; 
+            border: 1px solid #334155;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow-x: auto;
+        }
+
+        .user-img { 
+            width: 50px; height: 50px; border-radius: 50%; 
+            object-fit: cover; border: 2px solid var(--accent-blue); 
+        }
+        
+        .doc-thumb { 
+            width: 100px; height: 60px; border-radius: 8px; 
+            object-fit: cover; border: 1px solid #475569; 
+            cursor: pointer; transition: 0.3s; 
+        }
+        .doc-thumb:hover { border-color: var(--cyber-cyan); transform: scale(1.1); }
+        
+        .table { color: var(--text-main); margin-bottom: 0; width: 100%; }
+        
+        .table thead th { 
+            background-color: rgba(15, 23, 42, 0.8) !important; 
+            color: var(--cyber-cyan); 
+            font-weight: 800; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--accent-blue);
+            padding: 15px;
+            white-space: nowrap; 
+        }
+
+        .table tbody td { 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+            vertical-align: middle; 
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            white-space: nowrap; /* Forces everything onto a single line */
+        }
+
+        .badge-id { background: rgba(34, 211, 238, 0.1); color: var(--cyber-cyan); border: 1px solid var(--cyber-cyan); padding: 5px 10px; font-weight: bold; }
+        
+        /* Aadhaar Visibility Fix */
+        .aadhar-text { 
+            color: var(--aadhar-gold); 
+            font-family: 'Courier New', monospace; 
+            font-weight: 800; 
+            font-size: 1.05rem; 
+            letter-spacing: 1px;
+        }
+
+        .address-cell { 
+            white-space: normal !important; /* Allow address to wrap if it's too long, or keep nowrap if preferred */
+            min-width: 250px; 
+            max-width: 400px; 
+            font-size: 0.85rem; 
+            color: var(--text-muted); 
+            line-height: 1.4; 
+        }
+
+        #imgOverlay {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.98); align-items: center; justify-content: center;
+            backdrop-filter: blur(10px); cursor: zoom-out;
+        }
+        #fullImg { 
+            max-width: 95%; max-height: 90%; border: 2px solid var(--accent-blue); 
+            border-radius: 10px; box-shadow: 0 0 50px rgba(0,0,0,0.9);
+        }
+
+        .btn-action { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; transition: 0.3s; }
+        .text-muted { color: #94a3b8 !important; }
+    </style>
+</head>
+<body>
+
+    <div id="imgOverlay" onclick="this.style.display='none'">
+        <img id="fullImg" src="">
+    </div>
+
+    <div class="container-fluid animate__animated animate__fadeIn">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+            <div>
+                <h1 class="fw-bold mb-1"><i class="fas fa-database text-primary me-3"></i>Master Identity Repository</h1>
+                <p class="text-muted">Viewing all registered profiles in the secure database</p>
+            </div>
+            <div>
+                <a href="/dashboard" class="btn btn-outline-light px-4 rounded-pill fw-bold border-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>DASHBOARD
+                </a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th class="text-center">S.No</th>
+                        <th>Profile</th>
+                        <th>User Name</th>
+                        <th>Guardian</th>
+                        <th>DL Number</th>
+                        <th>DL Document</th>
+                        <th>Aadhaar Number</th>
+                        <th>Aadhaar Card</th>
+                        <th>D.O.B</th>
+                        <th>Blood</th>
+                        <th>Mobile</th>
+                        <th>Full Address</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in data %}
+                    <tr>
+                        <td class="text-center text-muted fw-bold">{{ loop.index }}</td>
+                        <td><img src="{{ url_for('static', filename='uploads/' + person.person_img) }}" class="user-img"></td>
+                        <td><strong>{{ person.name }}</strong></td>
+                        <td class="text-muted">{{ person.relation }}</td>
+                        <td><span class="badge badge-id">{{ person.licence_no }}</span></td>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/' + person.licence_img) }}" 
+                                 class="doc-thumb" onclick="viewImage(this.src)">
+                        </td>
+                        <td><span class="aadhar-text">{{ person.aadhar_no }}</span></td>
+                        <td>
+                            {% if person.aadhar_img %}
+                            <img src="{{ url_for('static', filename='uploads/' + person.aadhar_img) }}" 
+                                 class="doc-thumb" onclick="viewImage(this.src)">
+                            {% else %}
+                            <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ person.dob }}</td>
+                        <td class="text-center"><span class="badge bg-danger">{{ person.blood_group }}</span></td>
+                        <td>{{ person.mobile }}</td>
+                        <td class="address-cell">{{ person.address }}</td>
+                        <td>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="/edit/{{ person.licence_no }}" class="btn btn-sm btn-outline-info btn-action"><i class="fas fa-edit"></i></a>
+                                <a href="/delete/{{ person.licence_no }}" class="btn btn-sm btn-outline-danger btn-action" onclick="return confirm('Delete this record permanently?')"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function viewImage(src) {
+            document.getElementById('fullImg').src = src;
+            document.getElementById('imgOverlay').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

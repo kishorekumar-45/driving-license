@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify & Detect | Shield AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: white; padding: 20px; font-family: 'Segoe UI', sans-serif; }
+        .mode-container { background: #1e293b; border-radius: 20px; padding: 30px; border: 1px solid #334155; }
+        
+        /* Dashboard Cards */
+        .method-card { 
+            background: #0f172a; border-radius: 15px; padding: 30px; height: 100%; 
+            cursor: pointer; transition: 0.3s; border: 2px solid #334155;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+        .method-card:hover { border-color: #3b82f6; background: #111e36; transform: translateY(-10px); }
+        .method-card i { font-size: 3rem; margin-bottom: 20px; color: #3b82f6; }
+
+        /* Full Screen Overlay */
+        #fullscreenOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            z-index: 2000; padding: 50px; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .overlay-content { width: 100%; max-width: 1000px; text-align: center; }
+
+        /* Scanning Status Text */
+        .status-text { font-weight: bold; font-size: 1.5rem; letter-spacing: 2px; color: #fbbf24; margin-top: 15px; display: none; }
+
+        /* LARGE VIDEO BOX */
+        video { width: 100%; max-width: 900px; border-radius: 20px; background: #000; margin-bottom: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.7); }
+        .video-face { border: 4px solid #ef4444; transform: scaleX(-1); }
+        .video-ocr { border: 4px solid #06b6d4; }
+        
+        /* LARGE RESULT CARD */
+        .result-card { 
+            display: none; background: #111827; border-radius: 30px; padding: 50px; 
+            margin-top: 50px; border: 4px solid #10b981; box-shadow: 0 0 70px rgba(16, 185, 129, 0.4);
+            width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto;
+        }
+        .res-img-profile { width: 220px; height: 220px; border-radius: 50%; border: 6px solid #10b981; object-fit: cover; }
+        .doc-preview { width: 100%; border-radius: 15px; border: 3px solid #334155; cursor: pointer; transition: 0.3s; }
+        .doc-preview:hover { border-color: #10b981; transform: scale(1.02); }
+
+        .info-label { color: #22d3ee; font-weight: bold; text-transform: uppercase; font-size: 1rem; letter-spacing: 1px; }
+        .info-value { color: #ffffff; font-size: 1.4rem; font-weight: 600; margin-bottom: 20px; }
+        .highlight-name { color: #fbbf24; font-size: 2.5rem; font-weight: 800; }
+
+        #imageModal {
+            display: none; position: fixed; z-index: 9999; padding-top: 30px; 
+            left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.98); cursor: zoom-out;
+        }
+        #fullScreenImg { margin: auto; display: block; max-width: 95%; max-height: 90%; border: 3px solid #3b82f6; border-radius: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="fullscreenOverlay">
+        <button id="exitBtn" class="btn btn-danger position-absolute top-0 end-0 m-4 fw-bold p-3" onclick="exitFocus()">
+            <i class="fas fa-times me-2"></i>CLOSE WORKSPACE
+        </button>
+        <div id="methodWorkspace" class="overlay-content animate__animated animate__zoomIn">
+            </div>
+        <div id="scanStatus" class="status-text animate__animated animate__pulse animate__infinite">
+            ⌛ SCANNING DATABASE... PLEASE HOLD STEADY
+        </div>
+    </div>
+
+    <div class="container-fluid px-5">
+        <div class="text-center mb-5 mt-4">
+            <h1 class="fw-bold text-info display-4 animate__animated animate__fadeInDown">🔍 Identity & Verification Hub - Driving License</h1>
+            <p class="text-muted fs-5">Multi-modal AI Fraud Detection Terminal</p>
+        </div>
+
+        <div class="mode-container">
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4">
+                    <div class="method-card" onclick="openMethod('manual')">
+                        <i class="fas fa-keyboard"></i>
+                        <h4>Manual DL Number</h4>
+                        <p class="text-muted">Direct Search by License No</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="method-card" onclick="openMethod('face')">
+                        <i class="fas fa-user-shield" style="color: #ef4444;"></i>
+                        <h4 style="color: #ef4444;">Face Scan</h4>
+                        <p class="text-muted">Biometric Face Recognition</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="method-card" onclick="openMethod('ocr')">
+                        <i class="fas fa-id-card" style="color: #06b6d4;"></i>
+                        <h4 style="color: #06b6d4;">OCR Scan (Driving License)</h4>
+                        <p class="text-muted">Extract Text from Physical Card</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="method-card" onclick="openMethod('aadhar')">
+                        <i class="fas fa-fingerprint" style="color: #fbbf24;"></i>
+                        <h4 style="color: #fbbf24;">Aadhaar Number</h4>
+                        <p class="text-muted">Search by UID Number</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="method-card" onclick="openMethod('mobile')">
+                        <i class="fas fa-phone" style="color: #10b981;"></i>
+                        <h4 style="color: #10b981;">Mobile Number</h4>
+                        <p class="text-muted">Search by Registered Contact</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result" class="result-card animate__animated animate__zoomIn">
+            <div class="row">
+                <div class="col-md-3 text-center border-end border-secondary py-3">
+                    <div class="info-label mb-3">Database Profile</div>
+                    <img id="res_person_img" src="" class="res-img-profile mb-4">
+                    <h2 class="text-success fw-bold">✅ AUTHENTIC</h2>
+                    <div class="mt-5 text-start px-4">
+                        <div class="info-label">Blood Group</div>
+                        <div id="res_blood" class="info-value text-danger"></div>
+                        <div class="info-label">Mobile Number</div>
+                        <div id="res_mob" class="info-value"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-5 px-5 py-3">
+                    <div class="info-label">Legal Name</div>
+                    <div id="res_name" class="highlight-name mb-4"></div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="info-label">DL Number</div>
+                            <div id="res_id" class="info-value text-info"></div>
+                        </div>
+                        <div class="col-6">
+                            <div class="info-label">Aadhaar (UID)</div>
+                            <div id="res_aadhar_no" class="info-value text-warning"></div>
+                        </div>
+                    </div>
+
+                    <div class="info-label mt-3">Registered Address</div>
+                    <div id="res_addr" class="info-value" style="line-height: 1.6;"></div>
+                </div>
+
+                <div class="col-md-4 py-3 text-center">
+                    <div class="info-label mb-3">Verified Documents</div>
+                    <img id="res_licence_img" class="doc-preview mb-4" onclick="openFullScreen(this.src)">
+                    <img id="res_aadhar_img" class="doc-preview" onclick="openFullScreen(this.src)">
+                    <p class="text-muted mt-3 small">Click cards to expand</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 mb-5">
+            <a href="/dashboard" class="btn btn-outline-light btn-lg px-5">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div id="imageModal" onclick="this.style.display='none'"><img id="fullScreenImg"></div>
+
+    <script>
+        const canvas = document.createElement('canvas');
+        let currentStream = null;
+
+        function setStatus(show) {
+            document.getElementById('scanStatus').style.display = show ? 'block' : 'none';
+            document.getElementById('exitBtn').style.display = show ? 'none' : 'block';
+        }
+
+        function openMethod(type) {
+            const workspace = document.getElementById('methodWorkspace');
+            const overlay = document.getElementById('fullscreenOverlay');
+            overlay.style.display = 'flex';
+            document.getElementById('result').style.display = 'none';
+            
+            let html = '';
+            if(type === 'manual') {
+                html = `<h1 class="mb-4">Manual ID Search</h1><input type="text" id="l_no_input" class="form-control form-control-lg bg-dark text-white text-center mb-4 p-4 fs-3" placeholder="ENTER DRIVING LICENCE NO..."><button class="btn btn-primary btn-lg w-100 p-3 fw-bold" onclick="searchByNumber()">SEARCH RECORD</button>`;
+            } else if(type === 'face') {
+                html = `<h1 class="mb-4">Biometric Face Recognition</h1><video id="videoFace" class="video-face" autoplay muted></video><div id="faceUI"><button class="btn btn-danger btn-lg w-100 p-3 fw-bold" onclick="startCamera('videoFace', 'face')">ACTIVATE AI CAMERA</button></div>`;
+            } else if(type === 'ocr') {
+                html = `<h1 class="mb-4">Physical Card OCR Scan</h1><video id="videoOCR" class="video-ocr" autoplay muted></video><div id="ocrUI"><button class="btn btn-info btn-lg w-100 text-white p-3 fw-bold" onclick="startCamera('videoOCR', 'ocr')">ACTIVATE DOCUMENT SCANNER</button></div>`;
+            } else if(type === 'aadhar') {
+                html = `<h1 class="mb-4">Aadhaar UID Lookup</h1><input type="text" id="a_no_input" class="form-control form-control-lg bg-dark text-white text-center mb-4 p-4 fs-3" placeholder="ENTER 12-DIGIT AADHAAR NO..."><button class="btn btn-warning btn-lg w-100 p-3 fw-bold" onclick="searchByAadhaar()">VERIFY AADHAAR</button>`;
+            } else if(type === 'mobile') {
+                html = `<h1 class="mb-4">Mobile Number Lookup</h1><input type="text" id="mob_input" class="form-control form-control-lg bg-dark text-white text-center mb-4 p-4 fs-3" placeholder="ENTER MOBILE NO..."><button class="btn btn-success btn-lg w-100 p-3 fw-bold" onclick="searchByMobile()">VERIFY CONTACT</button>`;
+            }
+            workspace.innerHTML = html;
+        }
+
+        async function startCamera(videoId, type) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+                const video = document.getElementById(videoId);
+                video.srcObject = stream;
+                currentStream = stream;
+                const ui = type === 'face' ? 'faceUI' : 'ocrUI';
+                const action = type === 'face' ? 'searchByFace()' : 'searchByOCR()';
+                const btnClass = type === 'face' ? 'btn-danger' : 'btn-info';
+                document.getElementById(ui).innerHTML = `<button class="btn ${btnClass} btn-lg w-100 p-3 fw-bold" onclick="${action}">CAPTURE & SCAN</button>`;
+            } catch (err) { alert("Camera Error: " + err); }
+        }
+
+        function exitFocus() {
+            if(currentStream) { currentStream.getTracks().forEach(track => track.stop()); currentStream = null; }
+            document.getElementById('fullscreenOverlay').style.display = 'none';
+            setStatus(false);
+        }
+
+        function showResult(data) {
+            exitFocus();
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('res_name').innerText = data.name;
+            document.getElementById('res_id').innerText = data.licence_no;
+            document.getElementById('res_aadhar_no').innerText = data.aadhar_no;
+            document.getElementById('res_blood').innerText = data.blood_group;
+            document.getElementById('res_mob').innerText = data.mobile;
+            document.getElementById('res_addr').innerText = data.address;
+            document.getElementById('res_person_img').src = "/static/uploads/" + data.person_img;
+            document.getElementById('res_licence_img').src = "/static/uploads/" + data.licence_img;
+            document.getElementById('res_aadhar_img').src = "/static/uploads/" + data.aadhar_img;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // --- SEARCH LOGIC WITH STATUS & ALERTS ---
+
+        async function searchByFace() {
+            const video = document.getElementById('videoFace');
+            setStatus(true);
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+            
+            const res = await fetch('/api/search_by_face', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ image: imageData }) });
+            const data = await res.json();
+            setStatus(false);
+            if(data.match) { alert("✅ MATCH FOUND: " + data.user_data.name); showResult(data.user_data); } 
+            else { alert("❌ NO BIOMETRIC MATCH FOUND!"); }
+        }
+
+        async function searchByOCR() {
+            const video = document.getElementById('videoOCR');
+            setStatus(true);
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const imageData = canvas.toDataURL('image/jpeg', 1.0);
+            
+            const res = await fetch('/api/search_by_ocr', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ image: imageData }) });
+            const data = await res.json();
+            setStatus(false);
+            if(data.match) { alert("✅ OCR MATCH FOUND!\nExtracted: " + data.extracted); showResult(data.user_data); } 
+            else { alert("❌ OCR MATCH FAILED\nAI Read: [" + data.extracted + "]"); }
+        }
+
+        async function searchByAadhaar() {
+            let val = document.getElementById('a_no_input').value;
+            if(!val) return alert("Enter Aadhaar No");
+            setStatus(true);
+            const res = await fetch('/api/search_aadhar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({a_no: val}) });
+            const data = await res.json();
+            setStatus(false);
+            if(data.match) { alert("✅ AADHAAR MATCH FOUND!"); showResult(data.user_data); } 
+            else { alert("❌ AADHAAR NOT FOUND!"); }
+        }
+
+        async function searchByMobile() {
+            let val = document.getElementById('mob_input').value;
+            if(!val) return alert("Enter Mobile No");
+            setStatus(true);
+            const res = await fetch('/api/search_mobile', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mobile: val}) });
+            const data = await res.json();
+            setStatus(false);
+            if(data.match) { alert("✅ CONTACT MATCH FOUND!"); showResult(data.user_data); } 
+            else { alert("❌ MOBILE NO NOT FOUND!"); }
+        }
+
+        async function searchByNumber() {
+            let val = document.getElementById('l_no_input').value;
+            if(!val) return alert("Enter DL No");
+            setStatus(true);
+            const res = await fetch('/api/search_id', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({l_no: val}) });
+            const data = await res.json();
+            setStatus(false);
+            if(data.name) { alert("✅ RECORD FOUND: " + data.name); showResult(data); } 
+            else { alert("❌ DL NUMBER NOT FOUND!"); }
+        }
+
+        function openFullScreen(src) { document.getElementById('imageModal').style.display = "block"; document.getElementById('fullScreenImg').src = src; }
+    </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shield AI | Modify Identity Record</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #3b82f6;
+            --cyber-cyan: #22d3ee;
+            --slate-border: #334155;
+            --text-muted: #94a3b8;
+        }
+
+        body { 
+            background-color: var(--bg-dark); 
+            color: white; 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0;
+            padding: 20px 0; /* Reduced padding */
+            overflow-x: hidden;
+        }
+
+        .edit-container { 
+            background: var(--card-bg); 
+            border-radius: 30px; 
+            border: 1px solid var(--slate-border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6); 
+            overflow: hidden; 
+            margin-bottom: 20px; /* Prevents bottom touching */
+        }
+
+        .header-banner { 
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        .current-profile-img { 
+            width: 100px; 
+            height: 100px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 3px solid var(--accent-blue);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .section-label { 
+            color: var(--cyber-cyan); 
+            font-weight: 800; 
+            font-size: 0.9rem; 
+            text-transform: uppercase; 
+            margin-top: 30px; 
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+        }
+        .section-label::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--slate-border);
+            margin-left: 15px;
+        }
+
+        .form-label { color: var(--text-muted); font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+        
+        .form-control {
+            background: #0f172a;
+            border: 1px solid var(--slate-border);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+        .form-control:focus {
+            background: #111e36;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .doc-preview-card { 
+            border: 1px solid var(--slate-border); 
+            border-radius: 15px; 
+            padding: 15px; 
+            text-align: center; 
+            background: rgba(15, 23, 42, 0.5);
+            transition: 0.3s;
+        }
+        
+        .doc-thumb { 
+            width: 100%; 
+            height: 110px; 
+            object-fit: cover; 
+            border-radius: 10px; 
+            border: 1px solid var(--slate-border); 
+            margin-bottom: 10px; 
+        }
+
+        .btn-update {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            border: none;
+            padding: 15px;
+            font-weight: 800;
+            border-radius: 12px;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .btn-update:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4); }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--slate-border);
+            color: var(--text-muted);
+            padding: 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container animate__animated animate__fadeIn" style="max-width: 950px;">
+    <div class="edit-container">
+        <div class="header-banner">
+            <img src="{{ url_for('static', filename='uploads/' + person.person_img) }}" class="current-profile-img mb-2">
+            <h2 class="fw-bold mb-1">Modify Security Record</h2>
+            <p class="text-info mb-0 small">Reference ID: {{ person.licence_no }}</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="p-4 px-lg-5">
+            
+            <h5 class="section-label mb-3"><i class="fas fa-id-card me-2"></i>Personal Info</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">LEGAL NAME</label>
+                    <input type="text" name="name" class="form-control" value="{{ person.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">GUARDIAN NAME</label>
+                    <input type="text" name="rel" class="form-control" value="{{ person.relation }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">D.O.B</label>
+                    <input type="date" name="dob" class="form-control" value="{{ person.dob }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">BLOOD GROUP</label>
+                    <input type="text" name="bg" class="form-control" value="{{ person.blood_group }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">MOBILE</label>
+                    <input type="text" name="mob" class="form-control" value="{{ person.mobile }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">RESIDENTIAL ADDRESS</label>
+                    <textarea name="addr" class="form-control" rows="2">{{ person.address }}</textarea>
+                </div>
+            </div>
+
+            <h5 class="section-label mb-3"><i class="fas fa-fingerprint me-2"></i>Government IDs</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">AADHAAR NUMBER</label>
+                    <input type="text" name="a_no" class="form-control" value="{{ person.aadhar_no }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">DL ISSUE DATE</label>
+                    <input type="date" name="idate" class="form-control" value="{{ person.issue_date }}">
+                </div>
+            </div>
+
+            <h5 class="section-label mb-3"><i class="fas fa-file-shield me-2"></i>Documents</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="doc-preview-card">
+                        <label class="form-label d-block text-white mb-2">BIOMETRIC</label>
+                        <img src="{{ url_for('static', filename='uploads/' + person.person_img) }}" class="doc-thumb">
+                        <input type="file" name="person_img" class="form-control form-control-sm" accept="image/*">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="doc-preview-card">
+                        <label class="form-label d-block text-white mb-2">LICENCE</label>
+                        <img src="{{ url_for('static', filename='uploads/' + person.licence_img) }}" class="doc-thumb">
+                        <input type="file" name="licence_img" class="form-control form-control-sm" accept="image/*">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="doc-preview-card">
+                        <label class="form-label d-block text-white mb-2">AADHAAR</label>
+                        {% if person.aadhar_img %}
+                            <img src="{{ url_for('static', filename='uploads/' + person.aadhar_img) }}" class="doc-thumb">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-dark rounded mb-2" style="height: 110px; border: 1px dashed var(--slate-border);">
+                                <span class="text-muted small">No File</span>
+                            </div>
+                        {% endif %}
+                        <input type="file" name="aadhar_img" class="form-control form-control-sm" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 pt-2 g-3">
+                <div class="col-md-8">
+                    <button type="submit" class="btn btn-primary btn-update w-100">
+                        <i class="fas fa-sync me-2"></i>UPDATE DATABASE
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <a href="/view" class="btn btn-cancel w-100">CANCEL</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

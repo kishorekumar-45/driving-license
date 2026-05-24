@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shield AI | Secure Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: white; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; }
+        
+        .login-card { 
+            background: #1e293b; border-radius: 20px; padding: 40px; width: 100%; max-width: 450px; 
+            border: 1px solid #334155; box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+        }
+
+        .brand-icon { font-size: 3.5rem; color: #3b82f6; margin-bottom: 20px; }
+        
+        /* Fixed visibility for "Security Terminal Login" and sub-text */
+        .text-muted { color: #cbd5e1 !important; font-weight: 500; }
+        
+        .form-control { 
+            background: #0f172a; border: 1px solid #334155; color: white; padding: 12px; border-radius: 10px; 
+        }
+        
+        /* FIX FOR PLACEHOLDER VISIBILITY */
+        .form-control::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1; /* Firefox */
+        }
+
+        .form-control:focus { background: #0f172a; color: white; border-color: #3b82f6; box-shadow: none; }
+        
+        .input-group-text { background: #1e293b; border: 1px solid #334155; color: #3b82f6; }
+        
+        .btn-login { 
+            background: #3b82f6; border: none; padding: 14px; font-weight: bold; 
+            border-radius: 10px; transition: 0.3s; color: white; letter-spacing: 1px;
+        }
+        .btn-login:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+        
+        .label-style { color: #22d3ee; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card animate__animated animate__fadeInDown">
+        <div class="text-center">
+            <i class="fas fa-user-shield brand-icon"></i>
+            <h2 class="fw-bold mb-1">JARVIS</h2>
+            <p class="text-muted">Security Terminal Login</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} small py-2 mt-3 text-center animate__animated animate__shakeX">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST" class="mt-4">
+            <div class="mb-3">
+                <label class="form-label label-style">ADMIN USERNAME</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" name="username" class="form-control" placeholder="Type username here..." required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label label-style">PASSWORD</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    <input type="password" name="password" class="form-control" placeholder="Type password here..." required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-login w-100">AUTHENTICATE & ACCESS</button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p class="small text-muted">Authorized Personnel Only</p>
+        </div>
+    </div>
+
+</body>
+</html>
